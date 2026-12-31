@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyCyberExperience</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Sora:wght@600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0d11;--card:#15171e;--line:#2a2d38;--ink:#f4f4f6;--mute:#b4b6c4;--acc:#ff8a3d}
+:root.light{color-scheme:light;--bg:#fafaf9;--card:#fff;--line:#dddde2;--ink:#17181d;--mute:#50525e;--acc:#b84e00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'DM Sans',system-ui,sans-serif}
+header,main{padding:12px max(16px,calc(50% - 520px))}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.brand{font:700 18px Sora,system-ui,sans-serif}
+nav{display:flex;gap:4px;order:3;width:100%;overflow-x:auto}
+@media(min-width:800px){nav{order:0;width:auto}}
+nav a{color:var(--mute);text-decoration:none;padding:6px 12px;border-radius:8px}
+nav a[aria-current]{color:var(--ink);background:var(--card);box-shadow:inset 0 -2px var(--acc)}
+a{color:var(--acc)}
+h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.2}
+h1{font-size:clamp(28px,5vw,46px);margin:28px 0 8px}h2{font-size:22px;margin:56px 0 8px}
+p.sub,small{color:var(--mute)}
+.hero{text-align:center;padding:20px 0 8px}.hero em{display:block;color:var(--acc);font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+.cta{display:inline-block;margin:6px;padding:11px 22px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.cta.main{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:24px}
+.stats div,.row,#chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stats strong{display:block;font:700 34px Sora,system-ui,sans-serif}
+.row{margin-top:10px;overflow-wrap:anywhere}.row a{margin-right:14px}
+svg{width:100%;height:120px}rect{fill:var(--acc)}
+textarea,input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%}
+button{background:var(--acc);color:var(--bg);font-weight:700;cursor:pointer;margin-top:12px}
+#theme{width:auto;margin:0;padding:5px 12px;background:var(--card);color:var(--ink)}
+.tag{color:var(--acc);font-size:12px;margin-left:8px}
+section[hidden]{display:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes line{from{transform:scaleX(0)}}
+section>*{animation:up .6s ease backwards}
+section>*:nth-child(2){animation-delay:.08s}section>*:nth-child(3){animation-delay:.16s}
+.row{animation:up .5s ease backwards}
+rect{transform-origin:bottom;transform-box:fill-box;animation:grow .8s ease backwards}
+.hero em::after{animation:line .9s .4s ease backwards}
+.row,.stats div,.cta{transition:transform .2s,border-color .2s}
+.row:hover,.stats div:hover,.cta:hover{transform:translateY(-3px);border-color:var(--acc)}
+@supports(animation-timeline:view()){.row{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+}
+.hero em::after{content:"";display:block;width:220px;height:3px;margin:4px auto;background:linear-gradient(90deg,var(--acc),#ffd36a)}
+.v{display:block;margin-top:6px}.v.Malicious{color:#ff5c5c}.v.Suspicious{color:#e8a317}.v.Clean{color:#2fa866}
+</style>
+</head>
+<body>
+<header><b class="brand">MyCyberExperience</b>
+<nav><a href="#ringkasan">Overview</a><a href="#ioc">IoC</a><a href="#cve">CVE</a><a href="#berita">News</a><a href="#tentang">About</a></nav><button id="theme" type="button">Light/Dark</button></header>
+<main>
+<section id="ringkasan">
+<div class="hero"><h1>Today’s threats,<em>triaged and prioritized</em></h1><p class="sub">Track actively exploited vulnerabilities and check IoCs in one place.</p><a class="cta main" href="#ioc">Check IoCs</a><a class="cta" href="#cve">Search CVEs</a></div>
+<p class="sub" id="status" role="status">Loading CISA KEV data…</p>
+<div class="stats" id="stats"></div>
+<h2>New KEV entries, last 30 days</h2><div id="chart"></div>
+<h2>Ransomware by sector</h2><p class="sub" id="rnote">No data yet.</p><div id="sector"></div>
+<h2>Patch first</h2><p class="sub">KEV additions from the last 30 days, ranked by EPSS (likelihood of exploitation).</p><div id="prio"></div>
+</section>
+<section id="berita" hidden><h1>Latest 10 security headlines</h1><div id="news"><p class="sub">No data yet.</p></div><h2>10 trusted security news sites</h2><div class="row"><a href="https://thehackernews.com" target="_blank" rel="noopener">The Hacker News</a></div><div class="row"><a href="https://www.bleepingcomputer.com" target="_blank" rel="noopener">BleepingComputer</a></div><div class="row"><a href="https://krebsonsecurity.com" target="_blank" rel="noopener">Krebs on Security</a></div><div class="row"><a href="https://www.darkreading.com" target="_blank" rel="noopener">Dark Reading</a></div><div class="row"><a href="https://www.securityweek.com" target="_blank" rel="noopener">SecurityWeek</a></div><div class="row"><a href="https://therecord.media" target="_blank" rel="noopener">The Record</a></div><div class="row"><a href="https://cyberscoop.com" target="_blank" rel="noopener">CyberScoop</a></div><div class="row"><a href="https://securityaffairs.com" target="_blank" rel="noopener">Security Affairs</a></div><div class="row"><a href="https://www.helpnetsecurity.com" target="_blank" rel="noopener">Help Net Security</a></div><div class="row"><a href="https://www.infosecurity-magazine.com" target="_blank" rel="noopener">Infosecurity Magazine</a></div></section>
+<section id="ioc">
+<h1>IoC</h1>
+<p class="sub">Paste IPs, hashes, domains, or URLs, one per line, up to 50. Types are detected automatically.</p>
+<textarea id="in" rows="6" aria-label="IoC list" placeholder="8.8.8.8&#10;example.com"></textarea>
+<p id="api" class="sub">Live lookups are not connected, so verdicts are unavailable.</p>
+<small>Malicious: 3+ VirusTotal engines or abuse score 50+. Suspicious: 1–2 engines, any suspicious flag, or abuse score 25+.</small>
+<button id="go">Check</button>
+<div id="out"></div>
+</section>
+<section id="cve">
+<h1>Search exploited CVEs</h1>
+<input id="q" aria-label="Search CVEs" placeholder="CVE ID, vendor, or product">
+<div id="list"></div>
+</section>
+<section id="tentang">
+<h1>About</h1>
+<p>A SOC analyst portfolio covering vulnerability monitoring, IoC triage, and Elastic detection rules.</p>
+<p class="sub">Data sources: CISA KEV, FIRST EPSS, VirusTotal, and AbuseIPDB. When live lookups are on, your indicators are sent through a proxy to VirusTotal and AbuseIPDB.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function el(t,x,p,c){const e=document.createElement(t);e.textContent=x;if(c)e.className=c;p.append(e);return e}
+function link(p,x,u){const a=el('a',x,p);a.href=u;a.target='_blank';a.rel='noopener';return a}
+function route(){const ids=['ringkasan','ioc','cve','berita','tentang'];const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ids.forEach(i=>$(i).hidden=i!=id);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+onhashchange=route;route();
+
+function type(v){
+if(/^(\d{1,3}\.){3}\d{1,3}$/.test(v)){const[a,b,c,d]=v.split('.').map(Number);if([a,b,c,d].some(n=>n>255))return;
+return a==0||a==10||a==127||a>=224||(a==172&&b>15&&b<32)||(a==192&&b==168)||(a==169&&b==254)||(a==100&&b>63&&b<128)?'IP internal':'IP'}
+if(/^([a-f\d]{32}|[a-f\d]{40}|[a-f\d]{64})$/i.test(v))return'Hash';
+if(/^https?:\/\/\S+$/i.test(v))return'URL';
+if(/^([a-z\d-]+\.)+[a-z]{2,}$/i.test(v))return'Domain'}
+const API=''; // Cloudflare Worker URL
+const cache={};
+async function call(q){const r=await fetch(API+q,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw r.status;return r.json()}
+if(API)call('?status=1').then(k=>$('api').textContent=k.abuse&&k.vt?'Live lookups are on.':'An API key is missing on the proxy.').catch(()=>$('api').textContent='The lookup proxy is unreachable.');
+let run=0;
+function verdict(t,d){const m=d.vt,a=d.abuse;
+if(m>=3||a>=50)return'Malicious';
+if(m>0||d.sus>0||a>=25)return'Suspicious';
+return m==null||!d.total||(t=='IP'&&a==null)?'Unknown':'Clean'}
+function fill(box,row,t,d){const v=d?verdict(t,d):'Not checked',na=t=='IP'?'Unavailable':'N/A (IP only)';
+box.textContent='';el('strong','Verdict: '+v,box,'v '+v.split(' ')[0]);
+const info=[['ASN',d?.asn?'AS'+d.asn:na],['Owner',d?.owner||na],
+['VirusTotal',d?.vt!=null?`${d.vt}/${d.total} engines malicious, community score ${d.rep??'N/A'}`:'Unavailable'],
+['AbuseIPDB',d?.abuse!=null?`abuse confidence ${d.abuse}/100`:na]];
+info.forEach(([k,x])=>el('div',k+': '+x,box));
+row.splice(2,row.length-2,v,d?.asn??'',d?.owner??'',d?.vt??'',d?.rep??'',d?.abuse??'',...row.slice(-2))}
+async function scan(list,id){let used=false;for(const{v,t,box,row}of list){if(id!=run)return;
+let c=cache[v];
+if(!c||Date.now()-c.at>36e5){if(used)await new Promise(f=>setTimeout(f,16000));if(id!=run)return;used=true;box.textContent='Checking…';
+try{c={at:Date.now(),d:await call('?type='+t+'&ioc='+encodeURIComponent(v))};if(c.d.vt!=null)cache[v]=c}catch{fill(box,row,t,null);box.firstChild.textContent='Verdict: Unknown (lookup failed)';continue}}
+fill(box,row,t,c.d)}}
+$('go').onclick=()=>{const id=++run,jobs=[],rows=[];const out=$('out');out.textContent='';
+const all=[...new Set($('in').value.split(/[\s,;]+/).map(v=>v.replace(/\[\.\]/g,'.').replace(/^hxxp/i,'http')).filter(Boolean))];
+if(!all.length){el('p','Enter at least one indicator.',out);return}
+all.slice(0,50).forEach(v=>{const t=type(v),r=el('div','',out,'row');el('div',v,r);el('small',t=='IP internal'?'Private or reserved IP, not looked up':t||'Unrecognized format',r);
+if(!t||t=='IP internal')return;
+const e=encodeURIComponent(v),vt='https://www.virustotal.com/gui/'+(t=='IP'?'ip-address/'+v:t=='Domain'?'domain/'+v:t=='Hash'?'file/'+v:'search/'+encodeURIComponent(e));
+const ab=t=='IP'?'https://www.abuseipdb.com/check/'+v:'';
+const box=el('div','',r),row=[v,t,vt,ab];rows.push(row);fill(box,row,t,null);
+for(const u of[vt,ab])if(u)link(el('div','',r),u,u);
+if(API){box.textContent='Queued…';jobs.push({v,t,row,box})}});
+if(all.length>50)el('p',`${all.length-50} indicators skipped (limit 50).`,out);
+if(rows.length){const x=el('a','Download CSV',el('p','',out));x.href='#ioc';x.onclick=e=>{e.preventDefault();
+const q=c=>'"'+String(c).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const f=document.createElement('a');f.download='ioc.csv';
+const head=['ioc','type','verdict','asn','owner','vt_malicious','vt_community_score','abuse_score','virustotal_url','abuseipdb_url'];
+f.href='data:text/csv,'+encodeURIComponent([head,...rows].map(r=>r.map(q).join()).join('\n'));f.click()}}
+scan(jobs,id)};
+
+function card(v,p,score){const r=el('div','',p,'row');link(r,v.cveID,'https://nvd.nist.gov/vuln/detail/'+encodeURIComponent(v.cveID));
+if(v.knownRansomwareCampaignUse=='Known')el('span','Ransomware',r,'tag');
+el('div',v.vulnerabilityName,r);el('small',`${score!=null?'EPSS '+Math.round(score*100)+'% · ':''}Added ${v.dateAdded}, CISA due date ${v.dueDate}`,r)}
+
+fetch('https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json')
+.then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
+const all=d.vulnerabilities.sort((a,b)=>b.dateAdded.localeCompare(a.dateAdded));
+const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const month=all.filter(v=>v.dateAdded>day(30));
+$('status').textContent='CISA catalog released '+d.dateReleased.slice(0,10);
+[[all.filter(v=>v.dateAdded>day(7)).length,'added in 7 days'],[month.length,'added in 30 days'],[month.filter(v=>v.knownRansomwareCampaignUse=='Known').length,'ransomware-linked, 30 days']]
+.forEach(([n,t])=>{const x=el('div','',$('stats'));el('strong',n,x);el('small',t,x)});
+const n=[...Array(30)].map((_,i)=>all.filter(v=>v.dateAdded==day(29-i)).length),max=Math.max(...n,1);
+$('chart').innerHTML=`<svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="KEV entries per day, peak ${max}">${n.map((v,i)=>`<rect x="${i*10}" y="${100-v/max*100}" width="7" height="${v/max*100}" fill="#ff6a00"><title>${day(29-i)}: ${v}</title></rect>`).join('')}</svg><small>${day(29)} to ${day(0)}, peak ${max} per day</small>`;
+const show=()=>{const s=$('q').value.toLowerCase(),hit=all.filter(v=>(v.cveID+' '+v.vendorProject+' '+v.product).toLowerCase().includes(s)).slice(0,20);
+$('list').textContent='';hit.forEach(v=>card(v,$('list')));if(!hit.length)el('p','Not found in KEV. That does not mean it is safe.',$('list'))};
+$('q').oninput=show;show();
+const score={};
+try{const j=await(await fetch('https://api.first.org/data/v1/epss?cve='+month.slice(0,100).map(v=>v.cveID).join())).json();j.data.forEach(x=>score[x.cve]=+x.epss)}
+catch{el('p','EPSS is unavailable, so entries are sorted by date.',$('prio'))}
+[...month].sort((a,b)=>(score[b.cveID]||0)-(score[a.cveID]||0)).slice(0,8).forEach(v=>card(v,$('prio'),score[v.cveID]));
+}).catch(()=>$('status').textContent='Couldn’t load the data. Reload the page. The IoC tab still works.');
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+if(d.news.length){$('news').textContent='';el('p','Updated '+d.updated,$('news'),'sub');d.news.forEach(n=>{const r=el('div','',$('news'),'row');if(/^https?:/.test(n.url))link(r,n.title,n.url);el('div',n.source+', '+n.date,r,'sub')})}
+if(d.sectors.length){$('rnote').textContent=`Victim claims worldwide: the ${d.victims} most recent entries from ransomware.live, updated ${d.updated}`;
+d.sectors.forEach(([n,k])=>{el('div',n+': '+k,$('sector'));el('div','',$('sector')).style.cssText=`height:6px;background:#888;width:${k/d.sectors[0][1]*100}%`})}
+}).catch(()=>{});
+try{if(localStorage.theme=='light')document.documentElement.classList.add('light')}catch{}
+$('theme').onclick=()=>{const l=document.documentElement.classList.toggle('light');try{localStorage.theme=l?'light':'dark'}catch{}};
+</script>
+</body>
+</html>
