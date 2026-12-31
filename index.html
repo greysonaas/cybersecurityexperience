@@ -99,7 +99,7 @@ return a==0||a==10||a==127||a>=224||(a==172&&b>15&&b<32)||(a==192&&b==168)||(a==
 if(/^([a-f\d]{32}|[a-f\d]{40}|[a-f\d]{64})$/i.test(v))return'Hash';
 if(/^https?:\/\/\S+$/i.test(v))return'URL';
 if(/^([a-z\d-]+\.)+[a-z]{2,}$/i.test(v))return'Domain'}
-const API='https://cybersecurityexperience.contactme2599.workers.dev'; // Cloudflare Worker URL
+const API='https://cybersecurityexperience.contactme2599.workers.dev/'; // Cloudflare Worker URL
 const cache={};
 async function call(q){const r=await fetch(API+q,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw r.status;return r.json()}
 if(API)call('?status=1').then(k=>$('api').textContent=k.abuse&&k.vt?'Live lookups are on.':'An API key is missing on the proxy.').catch(()=>$('api').textContent='The lookup proxy is unreachable.');
